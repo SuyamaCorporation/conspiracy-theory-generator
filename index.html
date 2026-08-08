@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陰謀論ジェネレータ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100vh); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .flicker { animation: flicker 3s infinite; }
+    .result-box { animation: fadeIn 0.5s ease-out; }
+    body { background-color: #0a0a0a; }
+    .crt {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.03) 0px,
+        rgba(0,0,0,0.03) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+    }
+    .meter-fill {
+      transition: width 0.8s ease-out;
+    }
+  </style>
+</head>
+<body class="crt text-green-400 min-h-screen font-mono">
+  <div class="max-w-2xl mx-auto px-4 py-8">
+    <!-- ヘッダー -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold flicker text-green-300 mb-2">
+        &#x1F50D; 陰謀論ジェネレータ
+      </h1>
+      <p class="text-green-600 text-sm">CONSPIRACY THEORY GENERATOR v3.33</p>
+      <div class="border border-green-800 mt-3 p-2 text-xs text-yellow-500">
+        &#x26A0;&#xFE0F; このアプリはジョーク・エンターテインメント目的です。生成されるテキストはすべてフィクションです。
+      </div>
+    </div>
+
+    <!-- 入力フォーム -->
+    <div class="border border-green-700 p-6 mb-6 bg-black bg-opacity-50">
+      <p class="text-green-500 mb-4 text-sm">&#x25B6; キーワードを3つ入力してください:</p>
+
+      <div class="space-y-3">
+        <div>
+          <label for="kw1" class="block text-xs text-green-600 mb-1">キーワード 1</label>
+          <input
+            id="kw1"
+            type="text"
+            placeholder="例: 政府"
+            maxlength="20"
+            aria-label="キーワード1"
+            class="w-full bg-black border border-green-700 text-green-300 px-3 py-2 focus:outline-none focus:border-green-400 text-sm placeholder-green-900"
+          />
+        </div>
+        <div>
+          <label for="kw2" class="block text-xs text-green-600 mb-1">キーワード 2</label>
+          <input
+            id="kw2"
+            type="text"
+            placeholder="例: 月"
+            maxlength="20"
+            aria-label="キーワード2"
+            class="w-full bg-black border border-green-700 text-green-300 px-3 py-2 focus:outline-none focus:border-green-400 text-sm placeholder-green-900"
+          />
+        </div>
+        <div>
+          <label for="kw3" class="block text-xs text-green-600 mb-1">キーワード 3</label>
+          <input
+            id="kw3"
+            type="text"
+            placeholder="例: ピザ"
+            maxlength="20"
+            aria-label="キーワード3"
+            class="w-full bg-black border border-green-700 text-green-300 px-3 py-2 focus:outline-none focus:border-green-400 text-sm placeholder-green-900"
+          />
+        </div>
+      </div>
+
+      <button
+        id="generateBtn"
+        onclick="generate()"
+        aria-label="陰謀論を生成する"
+        class="mt-5 w-full border border-green-500 bg-green-900 bg-opacity-30 text-green-300 py-3 font-bold hover:bg-green-800 hover:bg-opacity-50 transition-all text-sm tracking-widest"
+      >
+        &#x25BA; 真実を暴く
+      </button>
+    </div>
+
+    <!-- 結果表示 -->
+    <div id="result" class="hidden result-box border border-green-600 p-6 bg-black bg-opacity-70 mb-6">
+      <div class="text-xs text-green-600 mb-3">&#x25BC; 機密レポート生成完了:</div>
+      <p id="theoryText" class="text-green-200 leading-relaxed text-sm mb-6"></p>
+
+      <!-- メーター -->
+      <div class="space-y-4 mb-5">
+        <div>
+          <div class="flex justify-between text-xs text-green-600 mb-1">
+            <span>&#x1F9E0; なるほど度</span>
+            <span id="naruhodoVal">0%</span>
+          </div>
+          <div class="bg-green-950 border border-green-800 h-4 overflow-hidden">
+            <div id="naruhodoBar" class="meter-fill h-full bg-green-500" style="width:0%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs text-red-500 mb-1">
+            <span>&#x1F4A8; 証拠の薄さ</span>
+            <span id="usususaVal">0%</span>
+          </div>
+          <div class="bg-red-950 border border-red-900 h-4 overflow-hidden">
+            <div id="usususaBar" class="meter-fill h-full bg-red-600" style="width:0%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs text-yellow-500 mb-1">
+            <span>&#x2734; 陰謀レベル</span>
+            <span id="levelVal">-</span>
+          </div>
+          <div class="bg-yellow-950 border border-yellow-800 h-4 overflow-hidden">
+            <div id="levelBar" class="meter-fill h-full bg-yellow-500" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <button
+        onclick="generate()"
+        aria-label="別の陰謀論を生成する"
+        class="w-full border border-yellow-700 bg-yellow-900 bg-opacity-20 text-yellow-400 py-2 text-sm hover:bg-yellow-800 hover:bg-opacity-30 transition-all"
+      >
+        &#x21BB; 再生成（さらなる真実を）
+      </button>
+    </div>
+
+    <!-- フッター -->
+    <footer class="text-center text-xs text-green-900 border-t border-green-900 pt-4 space-y-1">
+      <p>このアプリはフィクションです。実際の陰謀論を助長するものではありません。</p>
+      <p>生成されたテキストは完全にランダムなジョークです。信じないでください。</p>
+    </footer>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    const templates = [
+      "{kw1}と{kw2}の間には、古くから秘密の協定が存在した。その証拠が{kw3}の裏に隠されているという。",
+      "世界の影のエリートたちは{kw1}を使って{kw2}を支配し、その利益は全て{kw3}に流れている。",
+      "{kw3}は実は{kw1}によって作られたものであり、{kw2}を人々から遠ざけるための道具に過ぎない。",
+      "国際機関の秘密文書によれば、{kw1}の真の目的は{kw2}の消滅であり、{kw3}がそのトリガーとなっている。",
+      "{kw2}の周波数を測定すると、不思議なことに{kw1}と完全に一致する。これを{kw3}が知っていたとしたら？",
+      "1947年のある夜、{kw1}・{kw2}・{kw3}が同じ場所に存在したことは決して偶然ではない。",
+      "かつて{kw3}だと思われていたものは、実は{kw1}が巧みに偽装した{kw2}のレプリカだったのだ。",
+      "世界の人口の1.7%だけが{kw1}と{kw2}の本当の関係を知っている。そして彼らは全員{kw3}を持っていた。",
+      "深海の底に眠る古代文明は{kw1}を崇拝していた。その遺産が現代の{kw2}となり、{kw3}という形で我々の前に現れている。",
+      "{kw1}の名前をバイナリに変換すると、{kw2}の座標と{kw3}の製造番号が浮かび上がる。",
+      "月面着陸の映像には{kw1}が映り込んでいた。編集されたが、{kw2}の研究者がそれを{kw3}で証明した。",
+      "すべての{kw3}には{kw1}の遺伝子コードが埋め込まれており、{kw2}がそれを起動するスイッチとなっている。",
+      "ノストラダムスの予言書の第7章第3節には明確に「{kw1}が{kw2}を通じて{kw3}を支配する日が来る」と書かれていた。",
+      "経済学者たちが絶対に教えない真実: {kw1}の価格が上がるとき、{kw2}は必ず減少し、{kw3}が暗躍し始める。",
+    ];
+
+    const levels = [
+      { label: '初級：近所のうわさレベル', pct: 15 },
+      { label: '中級：SNS拡散レベル', pct: 40 },
+      { label: '上級：陰謀論ベスト10入り', pct: 65 },
+      { label: '最高：世界を震撼させる', pct: 90 },
+    ];
+
+    function generate() {
+      const kw1 = document.getElementById('kw1').value.trim() || 'フリーメーソン';
+      const kw2 = document.getElementById('kw2').value.trim() || '5G電波';
+      const kw3 = document.getElementById('kw3').value.trim() || '量子コンピュータ';
+
+      const tmpl = templates[Math.floor(Math.random() * templates.length)];
+      const text = tmpl
+        .replace(/{kw1}/g, escapeHtml(kw1))
+        .replace(/{kw2}/g, escapeHtml(kw2))
+        .replace(/{kw3}/g, escapeHtml(kw3));
+
+      document.getElementById('theoryText').textContent = text;
+
+      const naruhodo = Math.floor(Math.random() * 60) + 20;
+      const ususa = Math.floor(Math.random() * 40) + 55;
+      const lvl = levels[Math.floor(Math.random() * levels.length)];
+
+      // バーをリセットしてから更新（アニメーション再生のため）
+      document.getElementById('naruhodoBar').style.width = '0%';
+      document.getElementById('usususaBar').style.width = '0%';
+      document.getElementById('levelBar').style.width = '0%';
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById('naruhodoBar').style.width = naruhodo + '%';
+          document.getElementById('naruhodoVal').textContent = naruhodo + '%';
+          document.getElementById('usususaBar').style.width = ususa + '%';
+          document.getElementById('usususaVal').textContent = ususa + '%';
+          document.getElementById('levelBar').style.width = lvl.pct + '%';
+          document.getElementById('levelVal').textContent = lvl.label;
+        }, 50);
+      });
+
+      const resultEl = document.getElementById('result');
+      resultEl.classList.remove('hidden');
+      resultEl.classList.remove('result-box');
+      void resultEl.offsetWidth;
+      resultEl.classList.add('result-box');
+    }
+  </script>
+</body>
+</html>
